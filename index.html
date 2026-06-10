@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le carte di Dani - PRO Edition 🃏</title>
+    <style>
+        :root {
+            --bg-dark: #121214;
+            --card-dark: #1a1a1e;
+            --primary: #ffcb05;
+            --secondary: #3b4cca;
+            --text-main: #ffffff;
+            --text-muted: #a0a0b0;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --border: #2a2a32;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            background: linear-gradient(135deg, var(--secondary), #1d2a75);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            margin-bottom: 25px;
+            border: 1px solid var(--border);
+        }
+
+        header h1 { margin: 0; font-size: 2rem; color: var(--primary); letter-spacing: 1px; }
+        header p { margin: 5px 0 0 0; color: var(--text-muted); font-size: 0.9rem; }
+
+        /* Dashboard Statistiche */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--card-dark);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            text-align: center;
+            border-top: 4px solid var(--secondary);
+        }
+        .stat-card.profit-card { border-top-color: var(--success); }
+        .stat-card h3 { margin: 0 0 5px 0; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; }
+        .stat-card p { margin: 0; font-size: 1.5rem; font-weight: bold; }
+
+        /* Stile Barra di Ricerca */
+        #search-box {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #202024;
+            color: white;
+            font-size: 1rem;
+            box-sizing: border-box;
+            outline: none;
+        }
+        #search-box:focus { border-color: var(--secondary); }
+
+        /* Selettore Tipo Inserimento */
+        .type-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .btn-type {
+            background: #25252b;
+            color: var(--text-muted);
+            padding: 12px;
+            font-weight: bold;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .btn-type.active {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(59, 76, 202, 0.4);
+        }
+
+        /* Form di inserimento */
+        .form-section {
+            background: var(--card-dark);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { margin-bottom: 6px; font-weight: 600; font-size: 0.85rem; color: var(--text-muted); }
+        
+        input, select, textarea {
+            background: #202024;
+            color: white;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+            box-sizing: border-box;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--secondary); }
+        textarea { resize: vertical; height: 43px; }
+
+        button.btn-add {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            grid-column: 1 / -1;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(59, 76, 202, 0.3);
+            transition: background 0.2s;
+        }
+        button.btn-add:hover { background: #2b39a8; }
+
+        /* Area Filtri con Tendina Categoria */
+        .inventory-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .inventory-header h2 { margin: 0; font-size: 1.4rem; }
+        .filter-controls { display: flex; gap: 10px; }
+        .filter-controls select { padding: 8px 12px; font-size: 0.9rem; }
+
+        /* Griglia Inventario */
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 20px;
+        }
+
+        .item-card {
+            background: var(--card-dark);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .type-badge {
+            position: absolute;
+            top: 12px; left: 12px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: black;
+            z-index: 10;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .badge-singola { background-color: var(--primary); }
+        .badge-lotto { background-color: #e67e22; color: white; }
+
+        .item-img-container {
+            width: 100%; height: 180px;
+            background: #25252b;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .item-img { width: 100%; height: 100%; object-fit: contain; }
+        .no-img-text { color: var(--text-muted); font-size: 0.9rem; font-style: italic; }
+
+        .item-details { padding: 15px; flex-grow: 1; display: flex; flex-direction: column; }
+        .item-title { margin: 0 0 5px 0; font-size: 1.25rem; font-weight: bold; }
+        .item-info-row { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; display: flex; gap: 10px; }
+        .condition-tag { background: #25252b; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border); color: #fff; }
+
+        .item-prices {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 6px; margin-bottom: 15px; font-size: 0.9rem;
+            background: #141417; padding: 10px; border-radius: 8px;
+        }
+        .price-label { color: var(--text-muted); }
+        .price-value { font-weight: 600; text-align: right; }
+
+        .note-box {
+            background: #202024; padding: 8px; border-radius: 6px;
+            font-size: 0.8rem; color: #d0d0d5; margin-bottom: 12px;
+            border-left: 3px solid var(--secondary); font-style: italic;
+        }
+
+        /* Sotto-lista carte del lotto */
+        .sub-cards-list {
+            background: #141417; border-top: 1px dashed var(--border);
+            padding: 10px; font-size: 0.85rem;
+            max-height: 180px; overflow-y: auto; border-radius: 8px; margin-bottom: 12px;
+        }
+        .sub-card-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 6px 0; border-bottom: 1px solid #202024;
+        }
+        .sub-card-left { display: flex; align-items: center; gap: 8px; }
+        .sub-card-thumb { width: 30px; height: 42px; object-fit: contain; background: #25252b; border-radius: 4px; border: 1px solid var(--border); }
+
+        .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+        .btn-action { padding: 10px; font-size: 0.8rem; border-radius: 6px; font-weight: bold; border: none; cursor: pointer; color: white;}
+        .btn-market { background: #e67e22; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center;}
+        .btn-subcard { background: #34495e; color: white; grid-column: 1 / -1; margin-bottom: 8px;}
+        .btn-sell { background: var(--success); }
+        .btn-delete { background: var(--danger); grid-column: 1 / -1; margin-top: 4px; padding: 6px;}
+        
+        .diff-positive { color: var(--success); font-weight: bold; }
+        .diff-negative { color: var(--danger); font-weight: bold; }
+
+        /* Finestra Popup (Modale) */
+        .modal {
+            display: none; position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); z-index: 1000;
+            justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background: var(--card-dark); padding: 20px; border-radius: 16px;
+            width: 90%; max-width: 400px; border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .modal-actions { display: flex; gap: 10px; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div id="subcard-modal" class="modal">
+    <div class="modal-content">
+        <h3 style="margin-top:0; color:var(--primary);">➕ Aggiungi Carta al Lotto</h3>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="form-group">
+                <label>Nome della Carta</label>
+                <input type="text" id="modal-sub-name" placeholder="Es. Charizard VMAX">
+            </div>
+            <div class="form-group">
+                <label>Valore Effettivo (€)</label>
+                <input type="number" id="modal-sub-value" step="0.01" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label>Stato / Condizione</label>
+                <select id="modal-sub-condition">
+                    <option value="Mint ✨">Mint ✨</option>
+                    <option value="Near Mint 💠">Near Mint 💠</option>
+                    <option value="Excellent ✅">Excellent ✅</option>
+                    <option value="Good 🤝">Good 🤝</option>
+                    <option value="Played ⚔️">Played ⚔️</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Foto Carta (Scatta o Scegli)</label>
+                <input type="file" id="modal-sub-image" accept="image/*">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-action" style="flex:1; background:var(--success);" onclick="confirmAddSubCard()">Salva</button>
+                <button class="btn-action" style="flex:1; background:#555;" onclick="closeModal()">Annulla</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <header>
+        <h1>Le carte di Dani 🃏</h1>
+        <p>Database Avanzato Compravendita & Lotti v6.0</p>
+    </header>
+
+    <div class="dashboard">
+        <div class="stat-card">
+            <h3>Totale Investito</h3>
+            <p id="total-invested" style="color: #e74c3c;">0,00 €</p>
+        </div>
+        <div class="stat-card">
+            <h3>Totale Incassato</h3>
+            <p id="total-revenue" style="color: #3498db;">0,00 €</p>
+        </div>
+        <div class="stat-card profit-card">
+            <h3>Guadagno Netto Reale</h3>
+            <p id="total-profit">0,00 €</p>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <div class="type-selector">
+            <button type="button" class="btn-type active" id="type-singola" onclick="changeInsertType('singola')">🃏 Carta Singola</button>
+            <button type="button" class="btn-type" id="type-lotto" onclick="changeInsertType('lotto')">📦 Nuovo Lotto</button>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label id="label-name">Nome Carta</label>
+                <input type="text" id="card-name" placeholder="Es. Umbreon Gold Star">
+            </div>
+            <div class="form-group" id="group-set">
+                <label>Espansione / Set (Opzionale)</label>
+                <input type="text" id="card-set" placeholder="Es. Evoluzioni Eevee">
+            </div>
+            <div class="form-group">
+                <label id="label-buy">Prezzo d'Acquisto (€)</label>
+                <input type="number" id="price-buy" step="0.01" placeholder="0.00">
+            </div>
+            <div class="form-group" id="group-sell">
+                <label>Prezzo di Vendita Stimato (€)</label>
+                <input type="number" id="price-sell-est" step="0.01" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label>Stato / Condizione</label>
+                <select id="card-condition">
+                    <option value="Mint ✨">Mint ✨</option>
+                    <option value="Near Mint 💠">Near Mint 💠</option>
+                    <option value="Excellent ✅">Excellent ✅</option>
+                    <option value="Good 🤝">Good 🤝</option>
+                    <option value="Played ⚔️">Played ⚔️</option>
+                </select>
+            </div>
+            <div class="form-group" style="grid-column: span 1;" id="group-image">
+                <label>Foto Oggetto (Scatta o Scegli)</label>
+                <input type="file" id="card-image" accept="image/*">
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label>Note e Annotazioni Extra</label>
+                <textarea id="card-notes" placeholder="Scrivi dettagli sulle condizioni, difetti, accordi..."></textarea>
+            </div>
+            <button class="btn-add" id="btn-submit" onclick="addCard()">Aggiungi all'Inventario</button>
+        </div>
+    </div>
+
+    <input type="text" id="search-box" placeholder="🔍 Cerca una carta o un lotto per nome dall'inventario..." onkeyup="renderInventory()">
+
+    <div class="inventory-header">
+        <h2>Il Mio Inventario</h2>
+        <div class="filter-controls">
+            <select id="filter-type" onchange="renderInventory()">
+                <option value="all">Tutti gli Oggetti</option>
+                <option value="singole">🃏 Solo Singole</option>
+                <option value="lotti">📦 Solo Lotti</option>
+            </select>
+            <select id="filter-value" onchange="renderInventory()">
+                <option value="all">Qualsiasi Valore</option>
+                <option value="basso">Fascia Bassa (< 10€)</option>
+                <option value="medio">Fascia Media (10€ - 50€)</option>
+                <option value="alto">🔥 Top Hit (> 50€)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="inventory-grid" id="inventory-layout"></div>
+</div>
+
+<script>
+    const STORAGE_KEY = 'leCarteDiDani_v6_PRO';
+    let inventory = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let insertType = 'singola';
+    let activeLottoIndex = null;
+
+    function changeInsertType(type) {
+        insertType = type;
+        document.getElementById('type-singola').classList.remove('active');
+        document.getElementById('type-lotto').classList.remove('active');
+        
+        if (type === 'singola') {
+            document.getElementById('type-singola').classList.add('active');
+            document.getElementById('label-name').innerText = 'Nome Carta';
+            document.getElementById('card-name').placeholder = 'Es. Umbreon Gold Star';
+            document.getElementById('group-set').style.display = 'flex';
+            document.getElementById('group-sell').style.display = 'flex';
+            document.getElementById('label-buy').innerText = "Prezzo d'Acquisto (€)";
+            document.getElementById('group-image').style.display = 'flex';
+            document.getElementById('btn-submit').innerText = "Aggiungi all'Inventario";
+        } else {
+            document.getElementById('type-lotto').classList.add('active');
+            document.getElementById('label-name').innerText = 'Nome del Lotto';
+            document.getElementById('card-name').placeholder = 'Es. Lotto 30 carte Vintage';
+            document.getElementById('group-set').style.display = 'none';
+            document.getElementById('group-sell').style.display = 'none';
+            document.getElementById('label-buy').innerText = 'Costo Pagato per il Lotto (€)';
+            document.getElementById('group-image').style.display = 'none';
+            document.getElementById('btn-submit').innerText = 'Crea Nuovo Lotto Vuoto';
+        }
+    }
+
+    function updateDashboard() {
+        let totalInvested = 0;
+        let totalRevenue = 0;
+
+        inventory.forEach(item => {
+            totalInvested += parseFloat(item.buyPrice) || 0;
+            if (item.status === 'Venduto') {
+                totalRevenue += parseFloat(item.finalPrice) || 0;
+            }
+        });
+
+        let totalProfit = totalRevenue - totalInvested;
+
+        document.getElementById('total-invested').innerText = totalInvested.toFixed(2) + ' €';
+        document.getElementById('total-revenue').innerText = totalRevenue.toFixed(2) + ' €';
+        document.getElementById('total-profit').innerText = totalProfit.toFixed(2) + ' €';
+        document.getElementById('total-profit').style.color = totalProfit >= 0 ? '#2ecc71' : '#e74c3c';
+    }
+
+    function getFasciaCodice(valore) {
+        const val = parseFloat(valore);
+        if (val < 10) return 'basso';
+        if (val >= 10 && val <= 50) return 'medio';
+        return 'alto';
+    }
+
+    // Forza il salvataggio nel database locale del browser e aggiorna i conti
+    function saveToLocalStorage() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
+        updateDashboard();
+    }
+
+    function renderInventory() {
+        const container = document.getElementById('inventory-layout');
+        container.innerHTML = '';
+
+        const typeFilter = document.getElementById('filter-type').value;
+        const valueFilter = document.getElementById('filter-value').value;
+        const searchQuery = document.getElementById('search-box').value.toLowerCase().trim();
+
+        const filtered = inventory.filter(item => {
+            // 1. Filtro di ricerca testuale per nome
+            if (searchQuery && !item.name.toLowerCase().includes(searchQuery)) return false;
+
+            // 2. Filtro Tipo
+            if (typeFilter === 'singole' && item.type !== 'singola') return false;
+            if (typeFilter === 'lotti' && item.type !== 'lotto') return false;
+
+            // 3. Filtro Categoria Valore
+            let valoreDaVerificare = 0;
+            if (item.type === 'singola') {
+                valoreDaVerificare = parseFloat(item.estPrice) || 0;
+            } else {
+                item.subCards.forEach(s => valoreDaVerificare += parseFloat(s.value));
+            }
+
+            const fasciaItem = getFasciaCodice(valoreDaVerificare);
+            if (valueFilter !== 'all' && fasciaItem !== valueFilter) return false;
+
+            return true;
+        });
+
+        if(filtered.length === 0) {
+            container.innerHTML = '<p style="font-style:italic; color:var(--text-muted); grid-column: 1/-1; text-align:center; padding: 20px;">Nessun elemento corrispondente ai criteri impostati.</p>';
+        }
+
+        filtered.forEach((item) => {
+            const originalIndex = inventory.indexOf(item);
+            const card = document.createElement('div');
+            card.className = 'item-card';
+
+            if (item.type === 'lotto') {
+                let totaleStimaLotto = 0;
+                let listaSottoCarteHtml = '';
+                
+                item.subCards.forEach(sub => {
+                    totaleStimaLotto += parseFloat(sub.value);
+                    const thumbImg = sub.image ? `<img src="${sub.image}" class="sub-card-thumb">` : `<div class="sub-card-thumb" style="display:flex; align-items:center; justify-content:center; font-size:0.9rem;">🃏</div>`;
+
+                    listaSottoCarteHtml += `
+                        <div class="sub-card-item">
+                            <div class="sub-card-left">
+                                ${thumbImg}
+                                <div>
+                                    <div><strong>${sub.name}</strong></div>
+                                    <div style="font-size:0.7rem; color:var(--text-muted)">${sub.condition || ''}</div>
+                                </div>
+                            </div>
+                            <strong>${parseFloat(sub.value).toFixed(2)} €</strong>
+                        </div>
+                    `;
+                });
+
+                const diff = totaleStimaLotto - parseFloat(item.buyPrice);
+                const diffClass = diff >= 0 ? 'diff-positive' : 'diff-negative';
+                const diffSign = diff >= 0 ? '+' : '';
+
+                card.innerHTML = `
+                    <div class="type-badge badge-lotto">📦 LOTTO</div>
+                    <div class="item-img-container" style="background: linear-gradient(45deg, #d35400, #e67e22); color: white; font-weight: bold; font-size: 2.2rem;">
+                        📦
+                    </div>
+                    <div class="item-details">
+                        <div class="item-title">${item.name}</div>
+                        <div class="item-info-row">
+                            <span>Carte totali: <strong>${item.subCards.length}</strong></span>
+                            <span class="condition-tag">${item.condition}</span>
+                        </div>
+                        
+                        <div style="margin-bottom:10px;"><span class="condition-tag" style="background:${item.status === 'Disponibile' ? '#d63031':'#009432'}">${item.status}</span></div>
+
+                        ${item.notes ? `<div class="note-box">${item.notes}</div>` : ''}
+
+                        <div class="item-prices">
+                            <span class="price-label">Pagato Lotto:</span>
+                            <span class="price-value">${parseFloat(item.buyPrice).toFixed(2)} €</span>
+                            
+                            <span class="price-label">Somma Carte:</span>
+                            <span class="price-value" style="color:#54a0ff;">${totaleStimaLotto.toFixed(2)} €</span>
+                            
+                            <span class="price-label">Resa Attuale:</span>
+                            <span class="price-value ${diffClass}">${diffSign}${diff.toFixed(2)} €</span>
+
+                            <span class="price-label">Incasso Reale:</span>
+                            <span class="price-value" style="color:var(--success);">${item.finalPrice ? parseFloat(item.finalPrice).toFixed(2) + ' €' : '-'}</span>
+                        </div>
+
+                        <div class="sub-cards-list">
+                            <div style="font-weight:bold; margin-bottom:6px; color:var(--text-muted);">Carte all'interno:</div>
+                            ${listaSottoCarteHtml || '<div style="color:var(--text-muted); font-style:italic; font-size:0.8rem;">Lotto ancora vuoto.</div>'}
+                        </div>
+
+                        <button class="btn-action btn-subcard" onclick="openSubCardModal(${originalIndex})">➕ Inserisci Carta con Foto nel Lotto</button>
+
+                        <div class="card-actions">
+                            ${item.status === 'Disponibile' ? 
+                            `<button class="btn-action btn-sell" onclick="sellCard(${originalIndex})">💰 Vendi Lotto</button>` : 
+                            `<button class="btn-action" style="background:#444; color:#888; cursor:default;" disabled>Venduto</button>`}
+                            <button class="btn-action btn-delete" onclick="deleteCard(${originalIndex})">Elimina</button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const searchUrl = `https://www.cardmarket.com/it/Pokemon/Products/Search?searchString=${encodeURIComponent(item.name)}`;
+                
+                card.innerHTML = `
+                    <div class="type-badge badge-singola">🃏 SINGOLA</div>
+                    <div class="item-img-container">
+                        ${item.image ? `<img src="${item.image}" class="item-img" alt="Foto">` : `<span class="no-img-text">Nessuna Foto Scattata</span>`}
+                    </div>
+                    <div class="item-details">
+                        <div class="item-title">${item.name}</div>
+                        <div class="item-info-row">
+                            <span>Set: <strong>${item.set || '-'}</strong></span>
+                            <span class="condition-tag">${item.condition}</span>
+                        </div>
+
+                        <div style="margin-bottom:10px;"><span class="condition-tag" style="background:${item.status === 'Disponibile' ? '#d63031':'#009432'}">${item.status}</span></div>
+
+                        ${item.notes ? `<div class="note-box">${item.notes}</div>` : ''}
+
+                        <div class="item-prices">
+                            <span class="price-label">Prezzo Acquisto:</span>
+                            <span class="price-value">${parseFloat(item.buyPrice).toFixed(2)} €</span>
+                            
+                            <span class="price-label">Valore Stimato:</span>
+                            <span class="price-value" style="color:var(--primary);">${parseFloat(item.estPrice).toFixed(2)} €</span>
+                            
+                            <span class="price-label">Prezzo Finale:</span>
+                            <span class="price-value" style="color:var(--success);">${item.finalPrice ? parseFloat(item.finalPrice).toFixed(2) + ' €' : '-'}</span>
+                        </div>
+
+                        <div class="card-actions">
+                            <a href="${searchUrl}" target="_blank" class="btn-action btn-market">🔍 Market</a>
+                            ${item.status === 'Disponibile' ? 
+                            `<button class="btn-action btn-sell" onclick="sellCard(${originalIndex})">💰 Vendi</button>` : 
+                            `<button class="btn-action" style="background:#444; color:#888; cursor:default;" disabled>Venduta</button>`}
+                            <button class="btn-action btn-delete" onclick="deleteCard(${originalIndex})">Elimina</button>
+                        </div>
+                    </div>
+                `;
+            }
+            container.appendChild(card);
+        });
+
+        updateDashboard();
+    }
+
+    function addCard() {
+        const name = document.getElementById('card-name').value;
+        const buyPrice = document.getElementById('price-buy').value;
+        const condition = document.getElementById('card-condition').value;
+        const notes = document.getElementById('card-notes').value;
+
+        if (!name || !buyPrice) {
+            alert('Inserisci almeno il Nome e il Prezzo d\'Acquisto!');
+            return;
+        }
+
+        if (insertType === 'singola') {
+            const estPrice = document.getElementById('price-sell-est').value;
+            if (!estPrice) { alert('Manca il prezzo stimato della vendita!'); return; }
+            
+            const set = document.getElementById('card-set').value;
+            const imageFile = document.getElementById('card-image').files[0];
+
+            const executeSave = (imageDataUrl) => {
+                inventory.push({
+                    type: 'singola',
+                    name, set, buyPrice, estPrice, condition, notes,
+                    finalPrice: null, status: 'Disponibile', image: imageDataUrl
+                });
+                saveToLocalStorage(); // Fissato il salvataggio qui
+                postInsert();
+            };
+
+            if (imageFile) {
+                const reader = new FileReader();
+                reader.onloadend = function() { executeSave(reader.result); }
+                reader.readAsDataURL(imageFile);
+            } else { executeSave(null); }
+        } else {
+            inventory.push({
+                type: 'lotto',
+                name, buyPrice, condition, notes,
+                subCards: [], finalPrice: null, status: 'Disponibile'
+            });
+            saveToLocalStorage(); // Fissato il salvataggio qui
+            postInsert();
+        }
+    }
+
+    function openSubCardModal(index) {
+        activeLottoIndex = index;
+        document.getElementById('subcard-modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('subcard-modal').style.display = 'none';
+        document.getElementById('modal-sub-name').value = '';
+        document.getElementById('modal-sub-value').value = '';
+        document.getElementById('modal-sub-image').value = '';
+    }
+
+    function confirmAddSubCard() {
+        const name = document.getElementById('modal-sub-name').value;
+        const value = document.getElementById('modal-sub-value').value;
+        const condition = document.getElementById('modal-sub-condition').value;
+        const imageFile = document.getElementById('modal-sub-image').files[0];
+
+        if (!name || !value) {
+            alert("Nome e valore sono obbligatori!");
+            return;
+        }
+
+        const handleSubSave = (imageDataUrl) => {
+            inventory[activeLottoIndex].subCards.push({
+                name: name,
+                value: parseFloat(value),
+                condition: condition,
+                image: imageDataUrl
+            });
+            saveToLocalStorage();
+            renderInventory();
+            closeModal();
+        };
+
+        if (imageFile) {
+            const reader = new FileReader();
+            reader.onloadend = function() { handleSubSave(reader.result); }
+            reader.readAsDataURL(imageFile);
+        } else {
+            handleSubSave(null);
+        }
+    }
+
+    function postInsert() {
+        renderInventory();
+        document.getElementById('card-name').value = '';
+        document.getElementById('card-set').value = '';
+        document.getElementById('price-buy').value = '';
+        document.getElementById('price-sell-est').value = '';
+        document.getElementById('card-image').value = '';
+        document.getElementById('card-notes').value = '';
+    }
+
+    function sellCard(index) {
+        const actualPrice = prompt("A quanto lo hai venduto effettivamente (€)?");
+        if (actualPrice === null || actualPrice === "") return;
+
+        inventory[index].finalPrice = parseFloat(actualPrice);
+        inventory[index].status = 'Venduto';
+        saveToLocalStorage();
+        renderInventory();
+    }
+
+    function deleteCard(index) {
+        if(confirm("Vuoi eliminare definitivamente questo oggetto dall'inventario?")) {
+            inventory.splice(index, 1);
+            saveToLocalStorage();
+            renderInventory();
+        }
+    }
+
+    // Caricamento iniziale
+    renderInventory();
+    // ====== AGGIUNTA PER PWA CONTROLLER ======
+    if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+    .then(reg => console.log('Service Worker registrato con successo!', reg))
+    .catch(err => console.error('Errore registrazione Service Worker:', err));
+    });
+    }
+</script>
+
+</body>
+</html>
